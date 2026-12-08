@@ -16,6 +16,7 @@ npm test            # или npx jest --runInBand
 ## Покрытие
 
 `tests/objects.read.test.js`
+
 - `GET /objects` → 200, массив `{id: string, name: string, data}`
 - `GET /objects?id=<id1>,<id2>` → 200, фильтр по списку id
 - `GET /objects?id=<несуществующий>` → 200, `[]`
@@ -23,6 +24,7 @@ npm test            # или npx jest --runInBand
 - неизвестный маршрут → 401 `{message: "Unauthorized path"}`
 
 `tests/objects.crud.test.js`
+
 - `POST /objects` → **200** (не 201), тело `{id, name, createdAt, data}`
 - POST без `name` и `data` → 200, оба поля равны `null`
 - `PUT /objects/{id}` → 200, полное замещение объекта подтверждено последующим GET
@@ -37,7 +39,9 @@ npm test            # или npx jest --runInBand
 возвращают **HTTP 405** с телом:
 
 ```json
-{"error":"You've reached the daily request limit for our public API (50 requests per 24 hours)..."}
+{
+  "error": "You've reached the daily request limit for our public API (50 requests per 24 hours)..."
+}
 ```
 
 Это внешнее ограничение, а не ошибка тестов: при исчерпании квоты прогон упадёт с 405.

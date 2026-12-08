@@ -1,14 +1,15 @@
 function expectJson(response, status) {
   expect(response.status).toBe(status);
-  expect(response.headers['content-type'] || '').toMatch(/application\/json/i);
+  expect(response.headers["content-type"] || "").toMatch(/application\/json/i);
 }
 
 function expectError(response, status) {
   expectJson(response, status);
   expect(response.body).toEqual(expect.any(Object));
-  expect(typeof response.body.error).toBe('string');
+  expect(typeof response.body.error).toBe("string");
   expect(
-    typeof response.body.message === 'string' || Array.isArray(response.body.issues),
+    typeof response.body.message === "string" ||
+      Array.isArray(response.body.issues),
   ).toBe(true);
 }
 
@@ -48,7 +49,10 @@ function expectCart(cart) {
   expect(Number.isInteger(cart.discountCents)).toBe(true);
   expect(Number.isInteger(cart.totalCents)).toBe(true);
   const subtotal = cart.items.reduce((sum, item) => {
-    expect(item).toMatchObject({ productId: expect.any(String), qty: expect.any(Number) });
+    expect(item).toMatchObject({
+      productId: expect.any(String),
+      qty: expect.any(Number),
+    });
     expect(Number.isInteger(item.qty)).toBe(true);
     expect(item.qty).toBeGreaterThan(0);
     expect(item.product.priceCents).toEqual(expect.any(Number));

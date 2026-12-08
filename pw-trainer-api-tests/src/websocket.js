@@ -1,8 +1,12 @@
-const WebSocket = require('ws');
-const { BASE_URL, REALTIME_TIMEOUT_MS } = require('./config');
+const WebSocket = require("ws");
+const { BASE_URL, REALTIME_TIMEOUT_MS } = require("./config");
 
-function chatExchange({ text, author = 'Jest API Test', timeoutMs = REALTIME_TIMEOUT_MS }) {
-  const url = `${BASE_URL.replace(/^http/, 'ws')}/ws/chat`;
+function chatExchange({
+  text,
+  author = "Jest API Test",
+  timeoutMs = REALTIME_TIMEOUT_MS,
+}) {
+  const url = `${BASE_URL.replace(/^http/, "ws")}/ws/chat`;
   return new Promise((resolve, reject) => {
     const socket = new WebSocket(url);
     let history;
@@ -24,7 +28,7 @@ function chatExchange({ text, author = 'Jest API Test', timeoutMs = REALTIME_TIM
       finish(new Error(`WebSocket timeout after ${timeoutMs} ms`));
     }, timeoutMs);
 
-    socket.on('message', (bytes) => {
+    socket.on("message", (bytes) => {
       let payload;
       try {
         payload = JSON.parse(bytes.toString());
@@ -33,23 +37,23 @@ function chatExchange({ text, author = 'Jest API Test', timeoutMs = REALTIME_TIM
         finish(error);
         return;
       }
-      if (payload.type === 'history') {
+      if (payload.type === "history") {
         history = payload.messages;
         if (!sent) {
           sent = true;
-          socket.send(JSON.stringify({ type: 'message', text, author }));
+          socket.send(JSON.stringify({ type: "message", text, author }));
         }
       }
-      if (payload.type === 'message' && payload.message?.text === text) {
+      if (payload.type === "message" && payload.message?.text === text) {
         result = { history, message: payload.message };
         socket.close();
       }
     });
-    socket.on('close', () => {
+    socket.on("close", () => {
       if (result) finish();
-      else if (!settled) finish(new Error('WebSocket closed before echo'));
+      else if (!settled) finish(new Error("WebSocket closed before echo"));
     });
-    socket.on('error', (error) => finish(error));
+    socket.on("error", (error) => finish(error));
   });
 }
 
