@@ -1,0 +1,19 @@
+{
+  "name": "pw-trainer-api-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated Jest + superagent API tests for Playwright Practice Shop",
+  "type": "commonjs",
+  "scripts": {
+    "test": "jest --runInBand",
+    "test:safe": "jest --runInBand",
+    "test:handles": "jest --runInBand --detectOpenHandles",
+    "test:coverage": "jest --runInBand --coverage"
+  },
+  "devDependencies": {
+    "dotenv": "^17.2.3",
+    "jest": "^30.5.2",
+    "superagent": "^10.4.2",
+    "ws": "^8.18.3"
+  }
+}

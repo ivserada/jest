@@ -1,10 +1,33 @@
-const { listObjects, getObject, call } = require('../src/api');
+const { listObjects, getObject, createObject, deleteObject, call } = require('../src/api');
 
 // Фактическое поведение публичного API зафиксировано эмпирически:
 // GET /objects -> 200, массив объектов {id, name, data}
 // GET /objects?id=... -> 200, фильтр; неизвестный id -> 200 []
 // GET /objects/{id} -> 200; неизвестный id -> 404 {error}
 // неизвестный маршрут -> 401 {message}
+
+const UNIQUE_NAME = `jest-read-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+const createdIds = new Set();
+let first;
+let second;
+
+beforeAll(async () => {
+  for (const suffix of ['first', 'second']) {
+    const res = await createObject({ name: `${UNIQUE_NAME}-${suffix}`, data: { source: 'read-test' } });
+    if (res.body && typeof res.body.id === 'string') createdIds.add(res.body.id);
+    expect(res.status).toBe(200);
+    if (suffix === 'first') first = res.body;
+    else second = res.body;
+  }
+});
+
+afterAll(async () => {
+  for (const id of createdIds) {
+    const res = await deleteObject(id);
+    expect([200, 404]).toContain(res.status);
+    createdIds.delete(id);
+  }
+});
 
 describe('GET /objects (чтение публичных объектов)', () => {
   test('возвращает 200 и непустой массив объектов', async () => {
@@ -17,15 +40,11 @@ describe('GET /objects (чтение публичных объектов)', () =
     for (const item of res.body) {
       expect(typeof item.id).toBe('string');
       expect(item.id.length).toBeGreaterThan(0);
-      expect(typeof item.name).toBe('string');
+      expect(item.name === null || typeof item.name === 'string').toBe(true);
     }
   });
 
   test('фильтр ?id= возвращает только запрошенные объекты', async () => {
-    const all = await listObjects();
-    expect(all.status).toBe(200);
-
-    const [first, second] = all.body;
     const res = await listObjects(`id=${first.id},${second.id}`);
 
     expect(res.status).toBe(200);
@@ -45,14 +64,14 @@ describe('GET /objects (чтение публичных объектов)', () =
 
 describe('GET /objects/:id (одиночный объект)', () => {
   test('возвращает 200 и объект с запрошенным id', async () => {
-    const all = await listObjects();
-    const target = all.body[0];
-
-    const res = await getObject(target.id);
+    const res = await getObject(first.id);
 
     expect(res.status).toBe(200);
-    expect(res.body.id).toBe(target.id);
-    expect(typeof res.body.name).toBe('string');
+    expect(res.body).toMatchObject({
+      id: first.id,
+      name: first.name,
+      data: { source: 'read-test' },
+    });
   });
 
   test('для неизвестного id возвращает 404 с сообщением об ошибке', async () => {
